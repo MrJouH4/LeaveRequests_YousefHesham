@@ -1,0 +1,28 @@
+{
+  "Settings": {
+    "logF_BusinessProcessName": "LeaveRequests",
+    "InputPath": "Data\\LeaveRequests.xlsx",
+    "OutputPath": "Data\\Output\\LeaveResults.xlsx",
+    "SheetName": "Requests",
+    "EmailTo": "yousefhesham1235@gmail.com",
+    "EmailSubject": "Leave requests: weekly results",
+    "SmtpServer": "smtp.gmail.com",
+    "SmtpPort": 587,
+    "EmailCredentialAsset": "LeaveRequests_Email",
+    "OrchestratorFolder": "Sprints"
+  },
+  "Constants": {
+    "MaxRetryNumber": 1,
+    "MaxConsecutiveSystemExceptions": 4,
+    "ExScreenshotsFolderPath": "Exceptions_Screenshots",
+    "LogMessage_GetTransactionData": "Processing Transaction Number: ",
+    "LogMessage_GetTransactionDataError": "Error getting transaction data for Transaction Number: ",
+    "LogMessage_Success": "Transaction Successful.",
+    "LogMessage_BusinessRuleException": "Business rule exception: ",
+    "LogMessage_ApplicationException": "System exception.",
+    "ExceptionMessage_ConsecutiveErrors": "Two requests in a row failed after their retry, so the robot stopped.",
+    "RetryNumberGetTransactionItem": 2,
+    "RetryNumberSetTransactionStatus": 2,
+    "ShouldMarkJobAsFaulted": true
+  }
+}

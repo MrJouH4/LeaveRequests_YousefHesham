@@ -1,0 +1,12 @@
+# UiPath Studio local files
+.local/
+.objects/
+.tmh/
+
+# Error screenshots (they show your desktop)
+Exceptions_Screenshots/*.png
+
+# Excel temporary lock files
+~$*
+AGENTS.md
+CLAUDE.md

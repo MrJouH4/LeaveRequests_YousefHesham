@@ -1,0 +1,6 @@
+{
+  "Name": "LeaveRequests_YousefHesham",
+  "ProjectType": "Process",
+  "Description": "Decides leave requests on REFramework and emails HR one summary",
+  "MainFile": "Main.xaml"
+}
