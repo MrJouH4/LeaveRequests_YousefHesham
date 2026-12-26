@@ -4,6 +4,7 @@
     <x:Property sap2010:Annotation.AnnotationText="Status text to write, with the reason when there is one." Name="in_Status" Type="InArgument(x:String)" />
     <x:Property sap2010:Annotation.AnnotationText="Excel row of the request. Row 1 holds the headers." Name="in_RowNumber" Type="InArgument(x:Int32)" />
     <x:Property sap2010:Annotation.AnnotationText="Request ID, used in the log messages." Name="in_RequestID" Type="InArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="The request's row, used to find the Status column in the sheet." Name="in_TransactionItem" Type="InArgument(sd:DataRow)" />
     <x:Property sap2010:Annotation.AnnotationText="Settings and constants loaded from Data/Config.json." Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
     <x:Property sap2010:Annotation.AnnotationText="How many results could not be written so far. Main ends the run as failed when it is above 0." Name="io_ResultsNotSaved" Type="InOutArgument(x:Int32)" />
   </x:Members>
@@ -105,7 +106,7 @@
       <AssemblyReference>UiPath.Platform</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence sap2010:Annotation.AnnotationText="Writes Status and NewBalance for one request to its row in the results workbook (columns H and I).&#xA;&#xA;Main calls it before the next request starts, so a run that stops halfway keeps every finished result.&#xA;It has its own Try Catch: a failed write is retried, then logged as an error and counted. The robot carries on, and Main ends the run as failed." DisplayName="RecordResult" sap:VirtualizedContainerService.HintSize="758,1343.2" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence sap2010:Annotation.AnnotationText="Writes Status and NewBalance for one request to its row in the results workbook. The Status column is found from the sheet's headers, and NewBalance is the column after it.&#xA;&#xA;Main calls it before the next request starts, so a run that stops halfway keeps every finished result.&#xA;It has its own Try Catch: a failed write is retried, then logged as an error and counted. The robot carries on, and Main ends the run as failed." DisplayName="RecordResult" sap:VirtualizedContainerService.HintSize="758,1343.2" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -117,12 +118,22 @@
         <Sequence DisplayName="Write status and new balance" sap:VirtualizedContainerService.HintSize="484.8,1073.6" sap2010:WorkflowViewState.IdRef="Sequence_2">
           <Sequence.Variables>
             <Variable x:TypeArguments="sd:DataTable" Name="dt_Result" />
+            <Variable x:TypeArguments="x:String" sap2010:Annotation.AnnotationText="Letter of the Status column, found from the sheet's headers." Name="str_StatusColumn" />
+            <Variable x:TypeArguments="x:String" sap2010:Annotation.AnnotationText="The log line of this result." Name="str_ResultLine" />
           </Sequence.Variables>
           <sap:WorkflowViewStateService.ViewState>
             <scg:Dictionary x:TypeArguments="x:String, x:Object">
               <x:Boolean x:Key="IsExpanded">True</x:Boolean>
             </scg:Dictionary>
           </sap:WorkflowViewStateService.ViewState>
+          <Assign DisplayName="Find the Status column" sap2010:WorkflowViewState.IdRef="Assign_StatusColumn">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[str_StatusColumn]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[Convert.ToChar(Convert.ToInt32("A"c) + in_TransactionItem.Table.Columns("Status").Ordinal).ToString]</InArgument>
+            </Assign.Value>
+          </Assign>
           <ui:BuildDataTable DataTable="[dt_Result]" DisplayName="Build one-row result table" sap:VirtualizedContainerService.HintSize="451.2,92" sap2010:WorkflowViewState.IdRef="BuildDataTable_1" TableInfo="&lt;NewDataSet&gt;&#xA;  &lt;xs:schema id=&quot;NewDataSet&quot; xmlns=&quot;&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:msdata=&quot;urn:schemas-microsoft-com:xml-msdata&quot;&gt;&#xA;    &lt;xs:element name=&quot;NewDataSet&quot; msdata:IsDataSet=&quot;true&quot; msdata:MainDataTable=&quot;TableName&quot; msdata:UseCurrentLocale=&quot;true&quot;&gt;&#xA;      &lt;xs:complexType&gt;&#xA;        &lt;xs:choice minOccurs=&quot;0&quot; maxOccurs=&quot;unbounded&quot;&gt;&#xA;          &lt;xs:element name=&quot;TableName&quot;&gt;&#xA;            &lt;xs:complexType&gt;&#xA;              &lt;xs:sequence&gt;&#xA;                &lt;xs:element name=&quot;Status&quot; msdata:Caption=&quot;&quot; type=&quot;xs:string&quot; minOccurs=&quot;0&quot; /&gt;&#xA;                &lt;xs:element name=&quot;NewBalance&quot; msdata:Caption=&quot;&quot; type=&quot;xs:int&quot; minOccurs=&quot;0&quot; /&gt;&#xA;              &lt;/xs:sequence&gt;&#xA;            &lt;/xs:complexType&gt;&#xA;          &lt;/xs:element&gt;&#xA;        &lt;/xs:choice&gt;&#xA;      &lt;/xs:complexType&gt;&#xA;    &lt;/xs:element&gt;&#xA;  &lt;/xs:schema&gt;&#xA;&lt;/NewDataSet&gt;" />
           <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[New Object() {in_Status, in_NewBalance}]" DataTable="[dt_Result]" DisplayName="Add status and new balance" sap:VirtualizedContainerService.HintSize="451.2,220" sap2010:WorkflowViewState.IdRef="AddDataRow_1" />
           <ui:RetryScope LogRetriedExceptions="{x:Null}" RetriedExceptionsLogLevel="{x:Null}" DisplayName="Retry writing the result" sap:VirtualizedContainerService.HintSize="451.2,536" sap2010:WorkflowViewState.IdRef="RetryScope_1">
@@ -134,7 +145,7 @@
                       <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                     </scg:Dictionary>
                   </sap:WorkflowViewStateService.ViewState>
-                  <ui:WriteRange AddHeaders="False" DataTable="[dt_Result]" DisplayName="Write result to the request's row" sap:VirtualizedContainerService.HintSize="416,269.6" sap2010:WorkflowViewState.IdRef="WriteRange_1" SheetName="[in_Config(&quot;SheetName&quot;).ToString]" StartingCell="[&quot;H&quot; + in_RowNumber.ToString]" WorkbookPath="[in_Config(&quot;OutputPath&quot;).ToString]" />
+                  <ui:WriteRange AddHeaders="False" DataTable="[dt_Result]" DisplayName="Write result to the request's row" sap:VirtualizedContainerService.HintSize="416,269.6" sap2010:WorkflowViewState.IdRef="WriteRange_1" SheetName="[in_Config(&quot;SheetName&quot;).ToString]" StartingCell="[str_StatusColumn + in_RowNumber.ToString]" WorkbookPath="[in_Config(&quot;OutputPath&quot;).ToString]" />
                 </Sequence>
               </ActivityAction>
             </ui:RetryScope.ActivityBody>
@@ -142,7 +153,26 @@
               <ActivityFunc x:TypeArguments="x:Boolean" />
             </ui:RetryScope.Condition>
           </ui:RetryScope>
-          <ui:LogMessage DisplayName="Log recorded result" sap:VirtualizedContainerService.HintSize="451.2,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[in_RequestID + &quot;: &quot; + in_Status + If(in_NewBalance.HasValue, &quot;, NewBalance &quot; + in_NewBalance.ToString, &quot;&quot;)]" />
+          <Assign DisplayName="Build the log line" sap2010:WorkflowViewState.IdRef="Assign_ResultLine">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[str_ResultLine]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[in_RequestID + ": " + in_Status + If(in_NewBalance.HasValue, ", NewBalance " + in_NewBalance.ToString, "")]</InArgument>
+            </Assign.Value>
+          </Assign>
+          <If Condition="[in_Status.StartsWith(&quot;Failed&quot;)]" DisplayName="If the request failed" sap2010:WorkflowViewState.IdRef="If_Failed">
+            <If.Then>
+              <Sequence DisplayName="Failed request" sap2010:WorkflowViewState.IdRef="Sequence_FailedRequest">
+                <ui:LogMessage DisplayName="Log failed result" sap2010:WorkflowViewState.IdRef="LogMessage_Failed" Level="Error" Message="[str_ResultLine]" />
+              </Sequence>
+            </If.Then>
+            <If.Else>
+              <Sequence DisplayName="Decided request" sap2010:WorkflowViewState.IdRef="Sequence_DecidedRequest">
+                <ui:LogMessage DisplayName="Log recorded result" sap2010:WorkflowViewState.IdRef="LogMessage_Recorded" Level="Info" Message="[str_ResultLine]" />
+              </Sequence>
+            </If.Else>
+          </If>
         </Sequence>
       </TryCatch.Try>
       <TryCatch.Catches>

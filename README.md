@@ -54,6 +54,7 @@ Open the project in UiPath Studio, connect to Orchestrator, and run `Main.xaml`.
 
 - An unplanned error on a request is retried once (`MaxRetryNumber` = 1). If the retry fails too, the robot moves to the next request.
 - If two requests in a row fail, the robot stops. The framework counts failed tries, not failed requests, so `MaxConsecutiveSystemExceptions` is 4: two requests, two tries each. A success or a business exception sets the count back to 0.
+- A `Failed` result is logged as an error, a request that needs fixing as a warning, and every other result as information.
 - If a result cannot be written after the retries, the error is logged and the robot carries on with the next request. The summary email is still sent, and then the run ends as failed.
 - The run ends as failed when the robot stops, when the sheet cannot be read, when a result cannot be written, or when the email cannot be sent. The reason is in the log.
 
@@ -75,4 +76,5 @@ Open the project in UiPath Studio, connect to Orchestrator, and run `Main.xaml`.
 
 - Days must be a whole number. Text such as `abc`, or half a day, is treated as an unplanned error.
 - Each row uses its own Balance. Two requests from the same employee are not added together.
+- `NewBalance` must be the column right after `Status`. The robot finds `Status` from the headers of the sheet.
 - LeaveType is for information only. It does not change the decision.
