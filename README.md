@@ -54,15 +54,25 @@ Open the project in UiPath Studio, connect to Orchestrator, and run `Main.xaml`.
 
 - An unplanned error on a request is retried once (`MaxRetryNumber` = 1). If the retry fails too, the robot moves to the next request.
 - If two requests in a row fail, the robot stops. The framework counts failed tries, not failed requests, so `MaxConsecutiveSystemExceptions` is 4: two requests, two tries each. A success or a business exception sets the count back to 0.
-- The run ends as failed when the robot stops, when the sheet cannot be read, or when the email cannot be sent. The reason is in the log.
+- If a result cannot be written after the retries, the error is logged and the robot carries on with the next request. The summary email is still sent, and then the run ends as failed.
+- The run ends as failed when the robot stops, when the sheet cannot be read, when a result cannot be written, or when the email cannot be sent. The reason is in the log.
 
 ## Test
 
 `Tests/DecideLeaveRequest_RuleTest.xaml` is a data-driven test of the decision rule. Its six rows include Days equal to Balance and Days one more than Balance. Run it from the Test Explorer panel in Studio.
 
+## Tested runs
+
+| Run | How it was tested | Result |
+|---|---|---|
+| Sample sheet | `Data/LeaveRequests.xlsx` as it is | 7 Approved, 3 Rejected, 2 Needs fixing |
+| Two requests in a row fail | `abc` as Days for L-02 and L-03 | Each is tried twice, the robot stops, and the run ends as failed |
+| Email cannot be sent | A mail server name that does not exist | All 12 results are saved, the error is logged, and the run ends as failed |
+| Sheet cannot be read | An input path that does not exist | The error is logged, no email is sent, and the run ends as failed |
+| A result cannot be written | A results path that does not exist, for L-03 only | The other 11 results are saved, the error is logged, and the run ends as failed |
+
 ## Known limits
 
 - Days must be a whole number. Text such as `abc`, or half a day, is treated as an unplanned error.
 - Each row uses its own Balance. Two requests from the same employee are not added together.
-- If a result cannot be written after the retries, the error is logged and the run continues. The summary email counts that request as Not processed.
 - LeaveType is for information only. It does not change the decision.

@@ -5,6 +5,7 @@
     <x:Property sap2010:Annotation.AnnotationText="Excel row of the request. Row 1 holds the headers." Name="in_RowNumber" Type="InArgument(x:Int32)" />
     <x:Property sap2010:Annotation.AnnotationText="Request ID, used in the log messages." Name="in_RequestID" Type="InArgument(x:String)" />
     <x:Property sap2010:Annotation.AnnotationText="Settings and constants loaded from Data/Config.json." Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property sap2010:Annotation.AnnotationText="How many results could not be written so far. Main ends the run as failed when it is above 0." Name="io_ResultsNotSaved" Type="InOutArgument(x:Int32)" />
   </x:Members>
   <VisualBasic.Settings>
     <x:Null />
@@ -104,7 +105,7 @@
       <AssemblyReference>UiPath.Platform</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence sap2010:Annotation.AnnotationText="Writes Status and NewBalance for one request to its row in the results workbook (columns H and I).&#xA;&#xA;Main calls it before the next request starts, so a run that stops halfway keeps every finished result.&#xA;It has its own Try Catch: a failed write is retried, then logged as an error, and it does not stop the robot." DisplayName="RecordResult" sap:VirtualizedContainerService.HintSize="758,1343.2" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence sap2010:Annotation.AnnotationText="Writes Status and NewBalance for one request to its row in the results workbook (columns H and I).&#xA;&#xA;Main calls it before the next request starts, so a run that stops halfway keeps every finished result.&#xA;It has its own Try Catch: a failed write is retried, then logged as an error and counted. The robot carries on, and Main ends the run as failed." DisplayName="RecordResult" sap:VirtualizedContainerService.HintSize="758,1343.2" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -157,19 +158,18 @@
                 </scg:Dictionary>
               </sap:WorkflowViewStateService.ViewState>
               <ui:LogMessage DisplayName="Log result not written" sap:VirtualizedContainerService.HintSize="451.2,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_4" Level="Error" Message="[in_RequestID + &quot;: result not written. &quot; + exception.Message]" />
+              <Assign DisplayName="Count the result not saved" sap:VirtualizedContainerService.HintSize="451.2,165.6" sap2010:WorkflowViewState.IdRef="Assign_1">
+                <Assign.To>
+                  <OutArgument x:TypeArguments="x:Int32">[io_ResultsNotSaved]</OutArgument>
+                </Assign.To>
+                <Assign.Value>
+                  <InArgument x:TypeArguments="x:Int32">[io_ResultsNotSaved + 1]</InArgument>
+                </Assign.Value>
+              </Assign>
             </Sequence>
           </ActivityAction>
         </Catch>
       </TryCatch.Catches>
-      <TryCatch.Finally>
-        <Sequence DisplayName="Finally" sap:VirtualizedContainerService.HintSize="484.8,24.8" sap2010:WorkflowViewState.IdRef="Sequence_3">
-          <sap:WorkflowViewStateService.ViewState>
-            <scg:Dictionary x:TypeArguments="x:String, x:Object">
-              <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-            </scg:Dictionary>
-          </sap:WorkflowViewStateService.ViewState>
-        </Sequence>
-      </TryCatch.Finally>
     </TryCatch>
   </Sequence>
 </Activity>
