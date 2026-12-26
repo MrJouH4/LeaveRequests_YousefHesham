@@ -1,42 +1,68 @@
-### REFrameWork Template ###
-**Robotic Enterprise Framework**
+# Leave Requests
 
-* Built on top of *Transactional Business Process* template
-* Uses *State Machine* layout for the phases of automation project
-* Offers high level logging, exception handling and recovery
-* Keeps external settings in the *Data/Config.json* file; the transaction queue is selected on *Get Transaction Item* and recorded as a resource
-* Pulls credentials from Orchestrator assets
-* Gets transaction data from Orchestrator queue and updates back status
-* Takes screenshots in case of system exceptions
+A UiPath robot that reads leave requests from an Excel sheet, decides each one, records every result in a results workbook, and sends HR one summary email at the end of the run.
 
+It is built on the Robotic Enterprise Framework (REFramework) in UiPath Studio, with VB expressions and Windows compatibility. One row in the sheet is one transaction.
 
-### How It Works ###
+## How a request is decided
 
-1. **INITIALIZE PROCESS**
- + ./Framework/*InitAllSettings* - Load configuration data (settings and constants) from the Data/Config.json file
- + ./Framework/*InitiAllApplications* - Open and login to applications used throughout the process
+| Status | When | NewBalance |
+|---|---|---|
+| `Approved` | Days is not more than Balance | Balance - Days |
+| `Rejected: not enough balance` | Days is more than Balance | Empty |
+| `Needs fixing: ...` | Days is missing, or is 0 or less | Empty |
 
-2. **GET TRANSACTION DATA**
- + ./Framework/*GetTransactionData* - Fetches transactions from the Orchestrator queue selected on *Get Transaction Item* or any other configured data source
+`Needs fixing` is a business exception. The request was filled in wrongly, so it is not retried.
 
-3. **PROCESS TRANSACTION**
- + *Process* - Process trasaction and invoke other workflows related to the process being automated 
- + ./Framework/*SetTransactionStatus* - Updates the status of the processed transaction (Orchestrator transactions by default): Success, Business Rule Exception or System Exception
+If an unplanned error happens twice on the same request, its status is `Failed: ` and the reason.
 
-4. **END PROCESS**
- + ./Framework/*CloseAllApplications* - Logs out and closes applications used throughout the process
+With the sample sheet, the result is 7 Approved, 3 Rejected and 2 Needs fixing.
 
+## Before you run it
 
-### For New Project ###
+1. In Orchestrator, create a **Credential** asset named `LeaveRequests_Email` in the folder `Sprints`. The username is the sender's email address. For Gmail, the password is an app password. No password is stored in this project.
+2. Open `Data/Config.json` and check these settings:
 
-1. Check the Data/Config.json file and add/customize any required settings and constants
-2. Implement InitAllApplications.xaml and CloseAllApplications.xaml workflows, reading any values they need from the Config dictionary
-3. Implement GetTransactionData.xaml and SetTransactionStatus.xaml according to the transaction type being used (Orchestrator queues by default)
-4. Implement Process.xaml workflow and invoke other workflows related to the process being automated
+| Setting | Meaning |
+|---|---|
+| `InputPath`, `SheetName` | The workbook and sheet with the requests |
+| `OutputPath` | The results workbook |
+| `EmailTo`, `EmailSubject` | Who gets the summary, and its subject |
+| `SmtpServer`, `SmtpPort` | The mail server |
+| `EmailCredentialAsset`, `OrchestratorFolder` | The credential asset and its folder |
 
+3. Close the results workbook if it is open in Excel.
 
-### For Coding Agents ###
+## How to run it
 
-The guide for coding agents (Claude Code, Codex, Cursor and others) is `Framework/AGENTS.md`, with an
-identical `Framework/CLAUDE.md`. It is kept there because Studio replaces the project-root
-`AGENTS.md` and `CLAUDE.md` with its own generic files when it creates a project.
+Open the project in UiPath Studio, connect to Orchestrator, and run `Main.xaml`. The results are in `Data/Output/LeaveResults.xlsx`. Each run replaces the results of the run before it.
+
+## What happens in a run
+
+1. **Initialization** loads the settings.
+2. **Get Transaction Data** copies the input to the results workbook and reads the sheet once, then takes one row at a time.
+3. **Process Transaction** decides the request and writes its result before the next one starts. A run that stops halfway keeps every finished result.
+4. **End Process** sends the summary email. The counts are read from the saved results workbook.
+
+| Workflow | What it does |
+|---|---|
+| `DecideLeaveRequest.xaml` | Decides one request from its Days and Balance |
+| `RecordResult.xaml` | Writes Status and NewBalance to the request's row |
+| `SendSummaryEmail.xaml` | Counts the results and sends the email with the workbook attached |
+
+## Errors
+
+- An unplanned error on a request is retried once (`MaxRetryNumber` = 1). If the retry fails too, the robot moves to the next request.
+- If two requests in a row fail, the robot stops. The framework counts failed tries, not failed requests, so `MaxConsecutiveSystemExceptions` is 4: two requests, two tries each. A success or a business exception sets the count back to 0.
+- The run ends as failed when the robot stops, when the sheet cannot be read, or when the email cannot be sent. The reason is in the log.
+
+## Test
+
+`Tests/DecideLeaveRequest_RuleTest.xaml` is a data-driven test of the decision rule. Its six rows include Days equal to Balance and Days one more than Balance. Run it from the Test Explorer panel in Studio.
+
+## Known limits
+
+- Days must be a whole number. Text such as `abc`, or half a day, is treated as an unplanned error.
+- Each row uses its own Balance. Two requests from the same employee are not added together.
+- If a result cannot be written after the retries, the error is logged and the run continues. The summary email counts that request as Not processed.
+- LeaveType is for information only. It does not change the decision.

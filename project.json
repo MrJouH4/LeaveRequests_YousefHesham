@@ -42,7 +42,16 @@
     "processOptions": {
       "ignoredFiles": []
     },
-    "fileInfoCollection": [],
+    "fileInfoCollection": [
+      {
+        "editingStatus": "InProgress",
+        "testCaseId": "19583755-e7e5-4fae-92c7-a7a57fc11d54",
+        "dataVariationFilePath": ".variations\\DecideLeaveRequest_RuleCases.json",
+        "testCaseType": "TestCase",
+        "executionTemplateInvokeIsolated": false,
+        "fileName": "Tests\\DecideLeaveRequest_RuleTest.xaml"
+      }
+    ],
     "saveToCloud": false
   },
   "expressionLanguage": "VisualBasic",
