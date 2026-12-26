@@ -120,7 +120,7 @@
       <AssemblyReference>UiPath.Mail.Activities.Design</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence sap2010:Annotation.AnnotationText="Sends one summary email with the results workbook attached.&#xA;&#xA;The counts are read from the saved workbook, so the email always agrees with the file. Failed and Not processed are shown only when there are any.&#xA;The sender and password come from an Orchestrator credential asset. Errors are not caught here: Main logs them and ends the run as failed." DisplayName="SendSummaryEmail" sap:VirtualizedContainerService.HintSize="758,1369.6" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence sap2010:Annotation.AnnotationText="Sends one summary email with the results workbook attached.&#xA;&#xA;The counts are read from the saved workbook, so the email always agrees with the file. Failed and Not processed are shown only when there are any.&#xA;The sender and password come from an Orchestrator credential asset. Errors are not caught here: Main logs them and ends the run as failed." DisplayName="SendSummaryEmail" sap:VirtualizedContainerService.HintSize="1171.6000000000001,1447.2" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="sd:DataTable" Name="dt_Results" />
       <Variable x:TypeArguments="x:Int32" Name="int_Approved" />
@@ -219,6 +219,6 @@
         </scg:List>
       </ui:SendMail.Files>
     </ui:SendMail>
-    <ui:LogMessage DisplayName="Log final counts" sap:VirtualizedContainerService.HintSize="478.4,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[str_Counts]" />
+    <ui:LogMessage DisplayName="Log final counts" sap:VirtualizedContainerService.HintSize="478.4,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;End Process: summary email sent. &quot; + str_Counts]" />
   </Sequence>
 </Activity>
