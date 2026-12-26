@@ -104,7 +104,7 @@
       <AssemblyReference>System.ComponentModel.EventBasedAsync</AssemblyReference>
     </scg:List>
   </TextExpression.ReferencesForImplementation>
-  <StateMachine InitialState="{x:Reference __ReferenceID3}" sap2010:Annotation.AnnotationText="[Process title]&#xA;[Process description]&#xA;[Additional information (e.g., author, contact information and applications involved and required external setup)]" DisplayName="General Business Process" sap:VirtualizedContainerService.HintSize="764,591.6566666666666" sap2010:WorkflowViewState.IdRef="StateMachine_1">
+  <StateMachine InitialState="{x:Reference __ReferenceID3}" sap2010:Annotation.AnnotationText="Leave Requests&#xA;Decides each leave request in the input workbook, records every result before the next request starts, and sends HR one summary email at the end of the run.&#xA;Author: Yousef Hesham. Uses Excel files and an SMTP mail server. Setup: file paths and email settings in Data/Config.json, and the email credential asset in Orchestrator." DisplayName="General Business Process" sap:VirtualizedContainerService.HintSize="764,591.6566666666666" sap2010:WorkflowViewState.IdRef="StateMachine_1">
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -218,7 +218,7 @@
                               <InArgument x:TypeArguments="sd:DataRow">[Nothing]</InArgument>
                             </Assign.Value>
                           </Assign>
-                          <Assign sap:VirtualizedContainerService.HintSize="436,165.6" sap2010:WorkflowViewState.IdRef="Assign_31">
+                          <Assign DisplayName="Mark the run as failed (sheet not read)" sap:VirtualizedContainerService.HintSize="436,165.6" sap2010:WorkflowViewState.IdRef="Assign_31">
                             <Assign.To>
                               <OutArgument x:TypeArguments="s:Exception">[SystemException]</OutArgument>
                             </Assign.To>
@@ -300,7 +300,7 @@
                           <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[Config]</InArgument>
                         </ui:InvokeWorkflowFile.Arguments>
                       </ui:InvokeWorkflowFile>
-                      <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="RecordResult - Invoke Workflow File (RecordResult.xaml)" sap:VirtualizedContainerService.HintSize="451.2,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_30" UnSafe="False" WorkflowFileName="RecordResult.xaml">
+                      <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Record result (Success)" sap:VirtualizedContainerService.HintSize="451.2,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_30" UnSafe="False" WorkflowFileName="RecordResult.xaml">
                         <ui:InvokeWorkflowFile.Arguments>
                           <InArgument x:TypeArguments="s:Nullable(x:Int32)" x:Key="in_NewBalance">[int_NewBalance]</InArgument>
                           <InArgument x:TypeArguments="x:String" x:Key="in_Status">[str_Status]</InArgument>
@@ -402,7 +402,7 @@
                               <InArgument x:TypeArguments="ui:BusinessRuleException">[Exception]</InArgument>
                             </Assign.Value>
                           </Assign>
-                          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="RecordResult - Invoke Workflow File (RecordResult.xaml)" sap:VirtualizedContainerService.HintSize="451.2,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_32" UnSafe="False" WorkflowFileName="RecordResult.xaml">
+                          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Record result (Business exception)" sap:VirtualizedContainerService.HintSize="451.2,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_32" UnSafe="False" WorkflowFileName="RecordResult.xaml">
                             <ui:InvokeWorkflowFile.Arguments>
                               <InArgument x:TypeArguments="s:Nullable(x:Int32)" x:Key="in_NewBalance">[Nothing]</InArgument>
                               <InArgument x:TypeArguments="x:String" x:Key="in_Status">[BusinessException.Message]</InArgument>
@@ -511,7 +511,7 @@
                               <InArgument x:TypeArguments="s:Exception">[Exception]</InArgument>
                             </Assign.Value>
                           </Assign>
-                          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="RecordResult - Invoke Workflow File (RecordResult.xaml)" sap:VirtualizedContainerService.HintSize="451.2,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_33" UnSafe="False" WorkflowFileName="RecordResult.xaml">
+                          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Record result (System exception)" sap:VirtualizedContainerService.HintSize="451.2,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_33" UnSafe="False" WorkflowFileName="RecordResult.xaml">
                             <ui:InvokeWorkflowFile.Arguments>
                               <InArgument x:TypeArguments="s:Nullable(x:Int32)" x:Key="in_NewBalance">[Nothing]</InArgument>
                               <InArgument x:TypeArguments="x:String" x:Key="in_Status">["Failed: " + SystemException.Message]</InArgument>
@@ -830,13 +830,13 @@
                                             </sap:WorkflowViewStateService.ViewState>
                                             <If Condition="[dt_TransactionData IsNot Nothing]" DisplayName="If the sheet was read" sap:VirtualizedContainerService.HintSize="451.2,380.8" sap2010:WorkflowViewState.IdRef="If_15">
                                               <If.Then>
-                                                <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="449.6,227.2" sap2010:WorkflowViewState.IdRef="Sequence_62">
+                                                <Sequence DisplayName="Send the email" sap:VirtualizedContainerService.HintSize="449.6,227.2" sap2010:WorkflowViewState.IdRef="Sequence_62">
                                                   <sap:WorkflowViewStateService.ViewState>
                                                     <scg:Dictionary x:TypeArguments="x:String, x:Object">
                                                       <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                                                     </scg:Dictionary>
                                                   </sap:WorkflowViewStateService.ViewState>
-                                                  <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="SendSummaryEmail - Invoke Workflow File (SendSummaryEmail.xaml)" sap:VirtualizedContainerService.HintSize="416,167.2" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_34" UnSafe="False" WorkflowFileName="SendSummaryEmail.xaml">
+                                                  <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Invoke SendSummaryEmail workflow" sap:VirtualizedContainerService.HintSize="416,167.2" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_34" UnSafe="False" WorkflowFileName="SendSummaryEmail.xaml">
                                                     <ui:InvokeWorkflowFile.Arguments>
                                                       <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[Config]</InArgument>
                                                     </ui:InvokeWorkflowFile.Arguments>
@@ -852,14 +852,14 @@
                                               <ActivityAction.Argument>
                                                 <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
                                               </ActivityAction.Argument>
-                                              <Sequence DisplayName="Catch" sap:VirtualizedContainerService.HintSize="484.8,400" sap2010:WorkflowViewState.IdRef="Sequence_60">
+                                              <Sequence DisplayName="Handle email failure" sap:VirtualizedContainerService.HintSize="484.8,400" sap2010:WorkflowViewState.IdRef="Sequence_60">
                                                 <sap:WorkflowViewStateService.ViewState>
                                                   <scg:Dictionary x:TypeArguments="x:String, x:Object">
                                                     <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                                                   </scg:Dictionary>
                                                 </sap:WorkflowViewStateService.ViewState>
-                                                <ui:LogMessage DisplayName="Log Message" sap:VirtualizedContainerService.HintSize="451.2,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_37" Level="Error" Message="[&quot;Summary email could not be sent: &quot; + exception.Message]" />
-                                                <Assign sap:VirtualizedContainerService.HintSize="451.2,165.6" sap2010:WorkflowViewState.IdRef="Assign_30">
+                                                <ui:LogMessage DisplayName="Log email failure" sap:VirtualizedContainerService.HintSize="451.2,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_37" Level="Error" Message="[&quot;Summary email could not be sent: &quot; + exception.Message]" />
+                                                <Assign DisplayName="Mark the run as failed (email)" sap:VirtualizedContainerService.HintSize="451.2,165.6" sap2010:WorkflowViewState.IdRef="Assign_30">
                                                   <Assign.To>
                                                     <OutArgument x:TypeArguments="s:Exception">[SystemException]</OutArgument>
                                                   </Assign.To>
@@ -1069,8 +1069,8 @@
     <x:Reference>__ReferenceID1</x:Reference>
     <x:Reference>__ReferenceID3</x:Reference>
     <StateMachine.Variables>
-      <Variable x:TypeArguments="s:Nullable(x:Int32)" Name="int_NewBalance" />
-      <Variable x:TypeArguments="x:String" Name="str_Status" />
+      <Variable sap2010:Annotation.AnnotationText="New balance of the current request, returned by Process. Empty when the request is not approved." x:TypeArguments="s:Nullable(x:Int32)" Name="int_NewBalance" />
+      <Variable sap2010:Annotation.AnnotationText="Status of the current request, returned by Process." x:TypeArguments="x:String" Name="str_Status" />
       <Variable x:TypeArguments="sd:DataRow" sap2010:Annotation.AnnotationText="Transaction item to be processed. The type of this variable can be changed to match the transaction type in the process. For example, when processing data from a spreadsheet that is read into a DataTable, this type can be changed to DataRow. " Name="TransactionItem" />
       <Variable x:TypeArguments="s:Exception" sap2010:Annotation.AnnotationText="Used during transitions between states to represent exceptions other than business exceptions." Name="SystemException" />
       <Variable x:TypeArguments="ui:BusinessRuleException" sap2010:Annotation.AnnotationText="Used during transitions between states and represents a situation that does not conform to the rules of the process being automated." Name="BusinessException" />

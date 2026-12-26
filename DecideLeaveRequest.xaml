@@ -1,9 +1,9 @@
 <Activity mc:Ignorable="sap sap2010" x:Class="DecideLeaveRequest" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <x:Members>
-    <x:Property Name="out_NewBalance" Type="OutArgument(s:Nullable(x:Int32))" />
-    <x:Property Name="out_status" Type="OutArgument(x:String)" />
-    <x:Property Name="in_Balance" Type="InArgument(x:Int32)" />
-    <x:Property Name="in_Days" Type="InArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="Days left after an approved request. Empty when the request is not approved." Name="out_NewBalance" Type="OutArgument(s:Nullable(x:Int32))" />
+    <x:Property sap2010:Annotation.AnnotationText="Approved, or Rejected with the reason." Name="out_Status" Type="OutArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="Days left before this request." Name="in_Balance" Type="InArgument(x:Int32)" />
+    <x:Property sap2010:Annotation.AnnotationText="Working days asked for, as text from the sheet. It can be empty." Name="in_Days" Type="InArgument(x:String)" />
   </x:Members>
   <VisualBasic.Settings>
     <x:Null />
@@ -89,28 +89,29 @@
       <AssemblyReference>System.Runtime.Numerics</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence DisplayName="DecideLeaveRequest" sap:VirtualizedContainerService.HintSize="758,1656.8" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence sap2010:Annotation.AnnotationText="Decides one leave request from its Days and Balance.&#xA;&#xA;Rejected when Days is more than Balance. Otherwise Approved, and the new balance is Balance - Days.&#xA;Throws a BusinessRuleException (Needs fixing) when Days is missing, 0 or less, because trying again will not help." DisplayName="DecideLeaveRequest" sap:VirtualizedContainerService.HintSize="758,1656.8" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="x:Int32" Name="int_Days" />
     </Sequence.Variables>
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+        <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
-    <If Condition="[String.IsNullOrWhiteSpace(in_Days)]" sap:VirtualizedContainerService.HintSize="451.2,336" sap2010:WorkflowViewState.IdRef="If_1">
+    <If DisplayName="If Days is missing" Condition="[String.IsNullOrWhiteSpace(in_Days)]" sap:VirtualizedContainerService.HintSize="451.2,336" sap2010:WorkflowViewState.IdRef="If_1">
       <If.Then>
-        <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="449.6,173.6" sap2010:WorkflowViewState.IdRef="Sequence_2">
+        <Sequence DisplayName="Days is missing" sap:VirtualizedContainerService.HintSize="449.6,173.6" sap2010:WorkflowViewState.IdRef="Sequence_2">
           <sap:WorkflowViewStateService.ViewState>
             <scg:Dictionary x:TypeArguments="x:String, x:Object">
               <x:Boolean x:Key="IsExpanded">True</x:Boolean>
             </scg:Dictionary>
           </sap:WorkflowViewStateService.ViewState>
-          <Throw Exception="[New BusinessRuleException(&quot;Needs fixing: Days is missing&quot;)]" sap:VirtualizedContainerService.HintSize="416,113.6" sap2010:WorkflowViewState.IdRef="Throw_1" />
+          <Throw DisplayName="Throw needs fixing: Days is missing" Exception="[New BusinessRuleException(&quot;Needs fixing: Days is missing&quot;)]" sap:VirtualizedContainerService.HintSize="416,113.6" sap2010:WorkflowViewState.IdRef="Throw_1" />
         </Sequence>
       </If.Then>
     </If>
-    <Assign sap:VirtualizedContainerService.HintSize="451.2,174.4" sap2010:WorkflowViewState.IdRef="Assign_1">
+    <Assign DisplayName="Convert Days to a number" sap:VirtualizedContainerService.HintSize="451.2,174.4" sap2010:WorkflowViewState.IdRef="Assign_1">
       <Assign.To>
         <OutArgument x:TypeArguments="x:Int32">[int_Days]</OutArgument>
       </Assign.To>
@@ -118,27 +119,27 @@
         <InArgument x:TypeArguments="x:Int32">[Integer.Parse(in_Days, System.Globalization.CultureInfo.InvariantCulture)]</InArgument>
       </Assign.Value>
     </Assign>
-    <If Condition="[int_Days &lt;= 0]" sap:VirtualizedContainerService.HintSize="451.2,336" sap2010:WorkflowViewState.IdRef="If_2">
+    <If DisplayName="If Days is 0 or less" Condition="[int_Days &lt;= 0]" sap:VirtualizedContainerService.HintSize="451.2,336" sap2010:WorkflowViewState.IdRef="If_2">
       <If.Then>
-        <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="449.6,173.6" sap2010:WorkflowViewState.IdRef="Sequence_4">
+        <Sequence DisplayName="Days is not valid" sap:VirtualizedContainerService.HintSize="449.6,173.6" sap2010:WorkflowViewState.IdRef="Sequence_4">
           <sap:WorkflowViewStateService.ViewState>
             <scg:Dictionary x:TypeArguments="x:String, x:Object">
               <x:Boolean x:Key="IsExpanded">True</x:Boolean>
             </scg:Dictionary>
           </sap:WorkflowViewStateService.ViewState>
-          <Throw Exception="[New BusinessRuleException(&quot;Needs fixing: Days is &quot; + int_Days.ToString)]" sap:VirtualizedContainerService.HintSize="416,113.6" sap2010:WorkflowViewState.IdRef="Throw_2" />
+          <Throw DisplayName="Throw needs fixing: Days is not valid" Exception="[New BusinessRuleException(&quot;Needs fixing: Days is &quot; + int_Days.ToString)]" sap:VirtualizedContainerService.HintSize="416,113.6" sap2010:WorkflowViewState.IdRef="Throw_2" />
         </Sequence>
       </If.Then>
     </If>
-    <If Condition="[int_Days &gt; in_Balance]" sap:VirtualizedContainerService.HintSize="451.2,787.2" sap2010:WorkflowViewState.IdRef="If_3">
+    <If DisplayName="If Days is more than Balance" Condition="[int_Days &gt; in_Balance]" sap:VirtualizedContainerService.HintSize="451.2,787.2" sap2010:WorkflowViewState.IdRef="If_3">
       <If.Then>
-        <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="449.6,225.6" sap2010:WorkflowViewState.IdRef="Sequence_6">
+        <Sequence DisplayName="Not enough balance" sap:VirtualizedContainerService.HintSize="449.6,225.6" sap2010:WorkflowViewState.IdRef="Sequence_6">
           <sap:WorkflowViewStateService.ViewState>
             <scg:Dictionary x:TypeArguments="x:String, x:Object">
               <x:Boolean x:Key="IsExpanded">True</x:Boolean>
             </scg:Dictionary>
           </sap:WorkflowViewStateService.ViewState>
-          <Assign sap:VirtualizedContainerService.HintSize="416,165.6" sap2010:WorkflowViewState.IdRef="Assign_2">
+          <Assign DisplayName="Set status to Rejected" sap:VirtualizedContainerService.HintSize="416,165.6" sap2010:WorkflowViewState.IdRef="Assign_2">
             <Assign.To>
               <OutArgument x:TypeArguments="x:String">[out_Status]</OutArgument>
             </Assign.To>
@@ -149,21 +150,21 @@
         </Sequence>
       </If.Then>
       <If.Else>
-        <Sequence DisplayName="Else" sap:VirtualizedContainerService.HintSize="449.6,400" sap2010:WorkflowViewState.IdRef="Sequence_8">
+        <Sequence DisplayName="Enough balance" sap:VirtualizedContainerService.HintSize="449.6,400" sap2010:WorkflowViewState.IdRef="Sequence_8">
           <sap:WorkflowViewStateService.ViewState>
             <scg:Dictionary x:TypeArguments="x:String, x:Object">
               <x:Boolean x:Key="IsExpanded">True</x:Boolean>
             </scg:Dictionary>
           </sap:WorkflowViewStateService.ViewState>
-          <Assign sap:VirtualizedContainerService.HintSize="416,174.4" sap2010:WorkflowViewState.IdRef="Assign_3">
+          <Assign DisplayName="Set status to Approved" sap:VirtualizedContainerService.HintSize="416,174.4" sap2010:WorkflowViewState.IdRef="Assign_3">
             <Assign.To>
-              <OutArgument x:TypeArguments="x:String">[out_status]</OutArgument>
+              <OutArgument x:TypeArguments="x:String">[out_Status]</OutArgument>
             </Assign.To>
             <Assign.Value>
               <InArgument x:TypeArguments="x:String">["Approved"]</InArgument>
             </Assign.Value>
           </Assign>
-          <Assign sap:VirtualizedContainerService.HintSize="416,165.6" sap2010:WorkflowViewState.IdRef="Assign_4">
+          <Assign DisplayName="Calculate new balance" sap:VirtualizedContainerService.HintSize="416,165.6" sap2010:WorkflowViewState.IdRef="Assign_4">
             <Assign.To>
               <OutArgument x:TypeArguments="s:Nullable(x:Int32)">[out_NewBalance]</OutArgument>
             </Assign.To>
